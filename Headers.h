@@ -5,9 +5,19 @@
 
 #pragma mark - SpringBoard icons
 
+// How an icon picture is drawn. Same layout as iOS 16.4's CDStructures.
+typedef struct SBIconImageInfo {
+    CGSize size;
+    double scale;
+    double continuousCornerRadius;
+} SBIconImageInfo;
+
 @interface SBIcon : NSObject
 - (BOOL)isApplicationIcon;
 - (NSString *)applicationBundleID;
+- (NSString *)displayName;
+- (id)badgeNumberOrString; // NSNumber, NSString or nil
+- (UIImage *)generateIconImageWithInfo:(SBIconImageInfo)info;
 @end
 
 @interface SBIconView : UIView
@@ -15,7 +25,21 @@
 @property (nonatomic, copy) NSString *location;
 @property (nonatomic, getter=isEditing) BOOL editing;
 - (CGRect)iconImageFrame;
+- (SBIconImageInfo)iconImageInfo;
 - (NSArray *)applicationShortcutItems;
+@end
+
+@interface SBHIconModel : NSObject
+- (SBIcon *)applicationIconForBundleIdentifier:(NSString *)bundleID;
+@end
+
+@class SBHIconManager;
+
+@interface SBIconController : NSObject
++ (instancetype)sharedInstance;
+- (SBHIconModel *)model;
+- (SBHIconManager *)iconManager;
+- (BOOL)iconManager:(SBHIconManager *)manager allowsBadgingForIcon:(SBIcon *)icon;
 @end
 
 #pragma mark - Home screen quick actions (context menu)
@@ -36,6 +60,11 @@
 @end
 
 #pragma mark - App lookup / launching
+
+@interface SBApplicationController : NSObject
++ (instancetype)sharedInstance;
+- (id)applicationWithBundleIdentifier:(NSString *)bundleID;
+@end
 
 @interface LSApplicationProxy : NSObject
 + (instancetype)applicationProxyForIdentifier:(NSString *)identifier;

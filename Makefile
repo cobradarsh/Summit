@@ -9,8 +9,8 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = Summit
 
-Summit_FILES = Tweak.x SMTStore.m SMTStackOverlay.m SMTAppPicker.m
-Summit_FRAMEWORKS = UIKit
+Summit_FILES = Tweak.x SMTStore.m SMTSpringBoard.m SMTStackOverlay.m SMTAppPicker.m
+Summit_FRAMEWORKS = UIKit QuartzCore
 Summit_CFLAGS = -fobjc-arc
 
 include $(THEOS_MAKE_PATH)/tweak.mk

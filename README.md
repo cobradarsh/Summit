@@ -3,26 +3,29 @@
 A Home Screen "stack" tweak in the spirit of Apex / Zenith / Pinnacle, for iOS 15–16 jailbroken
 with **roothide** (written for an iPhone 14 Pro Max on iOS 16.5).
 
-Each app icon can hold up to four child apps (above, below, left and right of it).
+Each app icon can hold up to eight child apps, placed all around it. A small bar above an icon shows
+that it has a stack.
 
 | Action | Result |
 | --- | --- |
-| Swipe up on an icon that has a stack | Children fan out around it; other icons fade |
+| Swipe up on an icon that has a stack | Children fan out around it; the Home Screen blurs and fades |
 | Tap a child / the parent | Launches that app |
-| Tap anywhere else | Closes the stack |
+| Tap anywhere else, or go Home | Closes the stack |
 | Long-press icon → **Create Stack** / **Edit Stack** | Opens the stack editor |
 | Swipe up on an icon in jiggle mode | Opens the stack editor |
 | In the editor: tap **+** | Pick an app (searchable list) |
 | In the editor: tap an app | Removes it from the stack |
 
-Settings → **Summit**: enable/disable, app names, haptics, fade amount, fade duration, icon move
-duration, spring damping, spring initial velocity, reset all stacks, respring.
+Settings → **Summit**: enable/disable, stack indicator, blur, staggered animation, app names,
+notification badges, haptics, fade amount, fade duration, icon move duration, spring damping, spring
+initial velocity, reset all stacks, respring.
 
 ## Files
 
-- `Tweak.x` – SpringBoard hooks on `SBIconView` (swipe gesture + long-press quick action)
+- `Tweak.x` – SpringBoard hooks (swipe gesture, stack indicator, long-press quick action)
 - `SMTStackOverlay.m` – the fan-out overlay and editor
 - `SMTAppPicker.m` – app chooser
+- `SMTSpringBoard.m` – icons, names, badges and launching, through SpringBoard's private classes
 - `SMTStore.m` – settings and stacks (`com.adarsh.summit` preferences domain)
 - `summitprefs/` – Settings pane
 
@@ -63,7 +66,6 @@ SpringBoard tweak injection is on by default in roothide Bootstrap; respring aft
 ## Notes
 
 - `TARGET` is pinned to the iOS 16.5 SDK from theos/sdks; newer Xcode SDKs lack the private frameworks the Settings pane links against.
-- Private APIs used: `SBIconView`, `SBSApplicationShortcutItem`, `LSApplicationWorkspace`,
-  `+[UIImage _applicationIconImageForBundleIdentifier:format:scale:]`. If an icon looks blurry,
-  try a different value for `kSMTHomeIconFormat` in `SMTStackOverlay.m`.
+- The private APIs used are listed in `Headers.h`. Calls that may not exist on another iOS version are
+  checked with `respondsToSelector:` first and have a fallback.
 - Change `com.adarsh.summit` everywhere if you want a different package ID.
