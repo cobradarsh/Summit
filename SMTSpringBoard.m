@@ -117,14 +117,19 @@ UIImage *SMTHomeIconImage(NSString *bundleID, SBIconImageInfo info) {
     return image;
 }
 
-void SMTLaunchApp(NSString *bundleID) {
-    // Launch through SpringBoard itself. Calling LaunchServices synchronously from SpringBoard's
-    // main thread stalls for seconds, because LaunchServices turns around and asks SpringBoard to open the app.
-    UIApplication *springBoard = [UIApplication sharedApplication];
-    if ([springBoard respondsToSelector:@selector(launchApplicationWithIdentifier:suspended:)] &&
-        [springBoard launchApplicationWithIdentifier:bundleID suspended:NO]) return;
+// Whether SpringBoard has its own way of launching apps. If it only inherits UIKit's, that one must not be used:
+// it asks SpringBoard to launch the app and waits for an answer, which SpringBoard can't give while it waits.
+static BOOL SMTSpringBoardCanLaunchApps(void) {
+    SEL launch = @selector(launchApplicationWithIdentifier:suspended:);
+    return [[UIApplication sharedApplication] methodForSelector:launch] != [UIApplication instanceMethodForSelector:launch];
+}
 
-    // Otherwise ask LaunchServices, but never from the main thread.
+void SMTLaunchApp(NSString *bundleID) {
+    if (SMTSpringBoardCanLaunchApps() &&
+        [[UIApplication sharedApplication] launchApplicationWithIdentifier:bundleID suspended:NO]) return;
+
+    // Otherwise ask LaunchServices, but never from the main thread. It turns around and asks SpringBoard
+    // to open the app, so on the main thread everything would freeze until it gives up waiting.
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{
         [[NSClassFromString(@"LSApplicationWorkspace") defaultWorkspace] openApplicationWithBundleID:bundleID];
     });
