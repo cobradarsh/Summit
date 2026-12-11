@@ -8,21 +8,23 @@ that it has a stack.
 
 | Action | Result |
 | --- | --- |
-| Swipe up on an icon that has a stack | Children fan out around it; the Home Screen blurs and fades |
+| Long swipe up on an icon that has a stack | Children fan out around it; the Home Screen blurs and fades |
+| Short swipe up on an icon | Left to other tweaks that use it, such as AppData |
 | Tap a child / the parent | Launches that app |
 | Tap anywhere else, or go Home | Closes the stack |
 | Long-press icon → **Create Stack** / **Edit Stack** | Opens the stack editor |
-| Swipe up on an icon in jiggle mode | Opens the stack editor |
+| Long swipe up on an icon in jiggle mode | Opens the stack editor |
 | In the editor: tap **+** | Pick an app (searchable list) |
 | In the editor: tap an app | Removes it from the stack |
 
-Settings → **Summit**: enable/disable, stack indicator, blur, staggered animation, app names,
-notification badges, haptics, fade amount, fade duration, icon move duration, spring damping, spring
-initial velocity, reset all stacks, respring.
+Settings → **Summit**: enable/disable, stack indicator, long swipe distance, blur, staggered animation,
+app names, notification badges, haptics, fade amount, fade duration, icon move duration, spring damping,
+spring initial velocity, reset all stacks, respring.
 
 ## Files
 
 - `Tweak.x` – SpringBoard hooks (swipe gesture, stack indicator, long-press quick action)
+- `SMTLongSwipeRecognizer.m` – tells a long swipe up from a short one
 - `SMTStackOverlay.m` – the fan-out overlay and editor
 - `SMTAppPicker.m` – app chooser
 - `SMTSpringBoard.m` – icons, names, badges and launching, through SpringBoard's private classes

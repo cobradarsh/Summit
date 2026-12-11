@@ -1,8 +1,8 @@
 Package: com.adarsh.summit
 Name: Summit
-Version: 1.1.0
+Version: 1.2.0
 Architecture: iphoneos-arm
-Description: Nest apps in stacks under any Home Screen icon. Swipe up to reveal them.
+Description: Nest apps in stacks under any Home Screen icon. Make a long swipe up to reveal them.
 Maintainer: adarsh
 Author: adarsh
 Section: Tweaks

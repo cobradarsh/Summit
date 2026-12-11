@@ -1,13 +1,14 @@
 // Summit — nest apps in a "stack" under any Home Screen icon.
 //
-//  • Swipe up on an icon that has a stack  → its child apps fan out around it.
-//  • Swipe up on any icon in jiggle mode   → edit that icon's stack.
+//  • Long swipe up on an icon that has a stack → its child apps fan out around it.
+//  • Long swipe up on any icon in jiggle mode  → edit that icon's stack.
 //  • Long-press an icon → "Create Stack" / "Edit Stack" → edit that icon's stack.
 
 #import <objc/runtime.h>
 #import "Headers.h"
 #import "SMTStore.h"
 #import "SMTSpringBoard.h"
+#import "SMTLongSwipeRecognizer.h"
 #import "SMTStackOverlay.h"
 #import "SMTAppPicker.h"
 
@@ -39,7 +40,7 @@ static BOOL SMTIsEditing(SBIconView *iconView) {
     return [iconView respondsToSelector:@selector(isEditing)] && iconView.isEditing;
 }
 
-// The app whose stack a swipe on this icon opens, or nil if the swipe should do nothing.
+// The app whose stack a long swipe on this icon opens, or nil if the swipe should do nothing.
 static NSString *SMTSwipeBundleID(SBIconView *iconView) {
     NSString *bundleID = SMTEligibleBundleID(iconView);
     if (!bundleID) return nil;
@@ -49,14 +50,24 @@ static NSString *SMTSwipeBundleID(SBIconView *iconView) {
 
 #pragma mark - Swipe gesture
 
-// Keeps Summit's gesture from even noticing touches on icons where a swipe does nothing.
+// Decides which touches Summit's swipe looks at, and which other swipes have to wait for it.
 @interface SMTSwipeFilter : NSObject <UIGestureRecognizerDelegate>
 @end
 
 @implementation SMTSwipeFilter
+
+// Don't even notice touches on icons where a swipe does nothing.
 - (BOOL)gestureRecognizer:(UIGestureRecognizer *)recognizer shouldReceiveTouch:(UITouch *)touch {
     return SMTSwipeBundleID((SBIconView *)recognizer.view) != nil;
 }
+
+// Other tweaks use a normal swipe up on icons (AppData, for one), and iOS recognizes that while the finger is
+// still moving. Make those wait until this swipe turns out to be a short one.
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)recognizer shouldBeRequiredToFailByGestureRecognizer:(UIGestureRecognizer *)other {
+    return [other isKindOfClass:[UISwipeGestureRecognizer class]]
+        && (((UISwipeGestureRecognizer *)other).direction & UISwipeGestureRecognizerDirectionUp) != 0;
+}
+
 @end
 
 static SMTSwipeFilter *gSwipeFilter;
@@ -113,8 +124,7 @@ static void SMTUpdateAllIndicators(void) {
     SMTUpdateIndicator(self);
 
     if (objc_getAssociatedObject(self, &kSMTSwipeKey)) return;
-    UISwipeGestureRecognizer *swipe = [[UISwipeGestureRecognizer alloc] initWithTarget:self action:@selector(smt_handleSwipeUp:)];
-    swipe.direction = UISwipeGestureRecognizerDirectionUp;
+    SMTLongSwipeRecognizer *swipe = [[SMTLongSwipeRecognizer alloc] initWithTarget:self action:@selector(smt_handleLongSwipe:)];
     swipe.delegate = gSwipeFilter;
     [self addGestureRecognizer:swipe];
     objc_setAssociatedObject(self, &kSMTSwipeKey, swipe, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -132,7 +142,7 @@ static void SMTUpdateAllIndicators(void) {
 }
 
 %new
-- (void)smt_handleSwipeUp:(UISwipeGestureRecognizer *)recognizer {
+- (void)smt_handleLongSwipe:(SMTLongSwipeRecognizer *)recognizer {
     if (recognizer.state != UIGestureRecognizerStateRecognized) return;
 
     NSString *bundleID = SMTSwipeBundleID(self);

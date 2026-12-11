@@ -27,6 +27,7 @@ CGPoint SMTStepsForDirection(NSString *direction);
 @property (nonatomic, readonly) BOOL blurBackground;
 @property (nonatomic, readonly) BOOL staggered;
 @property (nonatomic, readonly) BOOL haptics;
+@property (nonatomic, readonly) CGFloat swipeDistance; // how far a long swipe has to go, in points
 @property (nonatomic, readonly) CGFloat fadeAmount;
 @property (nonatomic, readonly) CGFloat fadeDuration;
 @property (nonatomic, readonly) CGFloat moveDuration;

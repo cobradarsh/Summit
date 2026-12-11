@@ -84,6 +84,7 @@ static NSDictionary<NSString *, SMTStack *> *SMTValidStacks(NSDictionary *saved)
     _blurBackground = [self boolForKey:@"blurBackground" fallback:YES];
     _staggered = [self boolForKey:@"staggered" fallback:YES];
     _haptics = [self boolForKey:@"haptics" fallback:YES];
+    _swipeDistance = [self floatForKey:@"swipeDistance" fallback:160 min:80 max:300];
     _fadeAmount = [self floatForKey:@"fadeAmount" fallback:0.6 min:0 max:1];
     _fadeDuration = [self floatForKey:@"fadeDuration" fallback:0.25 min:0.05 max:1];
     _moveDuration = [self floatForKey:@"moveDuration" fallback:0.5 min:0.1 max:1.5];

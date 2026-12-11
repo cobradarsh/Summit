@@ -10,7 +10,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Swipe up on an icon to open its stack. To build a stack, long-press an icon and choose Create Stack, or swipe up on an icon while in jiggle mode.</string>
+			<string>Make a long swipe up on an icon to open its stack. To build a stack, long-press an icon and choose Create Stack, or make a long swipe up on an icon while in jiggle mode.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -43,6 +43,33 @@
 			<key>key</key>
 			<string>showIndicator</string>
 			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.adarsh.summit</string>
+			<key>PostNotification</key>
+			<string>com.adarsh.summit/prefschanged</string>
+		</dict>
+
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>Long Swipe Distance</string>
+			<key>footerText</key>
+			<string>How far you have to swipe up to open a stack. Shorter swipes are left to other tweaks, such as AppData.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSliderCell</string>
+			<key>key</key>
+			<string>swipeDistance</string>
+			<key>default</key>
+			<real>160</real>
+			<key>min</key>
+			<real>80</real>
+			<key>max</key>
+			<real>300</real>
+			<key>showValue</key>
 			<true/>
 			<key>defaults</key>
 			<string>com.adarsh.summit</string>
